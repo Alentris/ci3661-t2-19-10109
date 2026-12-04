@@ -33,7 +33,14 @@ prelacion_total(A, B) :- prela(A, B).
 prelacion_total(A, B) :-
     prela(A, C), prelacion_total(C, B).
 
-% cadena(?A, ?B, ?Camino)
+
+% cadena(?A, ?B, ?Camino): secuencia ordenada de materias que
+% comienza en A, termina en B y en la que cada materia prela
+% directamente a la siguiente.
+cadena(A, B, [A, B]) :- prela(A,B).
+cadena(A, B, [A | Subcamino]) :-
+    prela(A, C), cadena(C, B, Subcamino).
+
 
 % no_miembro(+X, +Lista)
 
