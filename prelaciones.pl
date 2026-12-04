@@ -1,8 +1,8 @@
 % =====================================================================
 %  CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
 %  Problema 1: prelaciones
-%  Nombre:
-%  Carnet:
+%  Nombre: Alejandro De Vincenzo
+%  Carnet: 1910109
 % =====================================================================
 :- encoding(utf8).
 :- dynamic prela/2.     % para que las pruebas puedan agregar un ciclo
@@ -27,7 +27,11 @@ prela(ci3725, ci4721).
 
 % ------------------------------------------------- tus predicados
 
-% prelacion_total(?A, ?B)
+% prelacion_total(?A, ?B): La materia A es requisito previo directo
+% o indirecto de la materia B.
+prelacion_total(A, B) :- prela(A, B).
+prelacion_total(A, B) :-
+    prela(A, C), prelacion_total(C, B).
 
 % cadena(?A, ?B, ?Camino)
 
