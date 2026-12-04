@@ -43,5 +43,9 @@ cadena(A, B, [A | Subcamino]) :-
 
 
 % no_miembro(+X, +Lista)
+no_miembro(_, []).
+no_miembro(X, [Cabeza | Culo]) :-
+    X \= Cabeza,
+    no_miembro(X, Culo).
 
 % cadena_segura(+A, ?B, ?Camino)
