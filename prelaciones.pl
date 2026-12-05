@@ -45,7 +45,7 @@ cadena(A, B, [A | Subcamino]) :-
 % no_miembro(+X, +Lista): verificar si X no pertenece a la lista.
 no_miembro(_, []).
 no_miembro(X, [Cabeza | Culo]) :-
-    X \= Cabeza,
+    X \== Cabeza,
     no_miembro(X, Culo).
 
 % cadena_segura(+A, ?B, ?Camino): es una secuencia ordenada de materias sin

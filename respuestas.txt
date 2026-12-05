@@ -1,0 +1,140 @@
+Uso de IA:
+Declaro haber utilizado la IA como una herramienta de apoyo en todos los problemas.
+Especialmente cuando me quedaba pegado o había algún error, recurría a la IA para
+que me diese pistas o me explicase. A veces de pronto le explicaba el concepto
+de lo que quería hacer en alto nivel en cierta parte en concreto, y le pedía
+consejos sobre cómo modelarlo. 
+
+PROBLEMA 1 C)
+¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas 
+con ;? ¿Y con prelacion_total(ci3661, ma1111)? Explica por qué, en términos del
+árbol de búsqueda, no solo qué observas.
+
+Aquí pasa que Prolog devuelve primero todas las prelaciones alcanzables desde 
+ma1111 y, al seguir pidiendo soluciones con ;, entra en una recursión infinita,
+y eso hace que repita indefinidamente las mismas respuestas en cada vuelta del ciclo.
+
+Prolog avanza por los arcos que llegan hasta ci4721 porque explora por profundidad.
+Con el nuevo hecho prela(ci4721, ma1111), desde ci4721 unifica con ma1111 y se vuelve
+a abrir el mismo subárbol de búsqueda inicial, lo cual genera un árbol infinito 
+sin hoja de fallo en esa rama.
+
+Con prelacion_total(ci3661, ma1111) pasa que falla porque ninguno de los hechos 
+prela(ci3661, Z) tiene solución en el código que viene en el archivo. En el árbol, tanto 
+prela(ci3661, ma1111) como el primer objetivo de la regla recursiva prela(ci3661, Z)
+fallan en el primer nivel, macheteando el árbol antes de alcanzar el ciclo.
+
+
+¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? ¿Y si inviertes
+el orden de los objetivos en la cláusula recursiva? Pruébalo y explícalo.
+
+Si se invierte el orden de las cláusulas lo que ocurre es que no devuelve ni la primera
+respuesta y se queda pegado en una recursión infinita. Eso pasa porque al llegar a ma1111 
+siempre elige primero la rama recursiva antes que prela(X, Y). Y luego al recorrer el 
+bucle de ma1111, desciende infinitamente por la rama izquierda del árbol antes de poder
+hacer backtracking hacia las cláusulas base donde estaban las respuestas.
+
+Con la consulta prelacion_total(ma1111, X), al pedir más respuestas con ; entra en recursión 
+infinita. Esto porque al poner prelacion_total(Z, Y) primero con Z sin instanciar, la llamada 
+recursiva ignora el origen X y busca cualquier camino en todo el grafo; en cada paso vuelve
+a abrir la misma llamada general prelacion_total(Z', Y) desciendo por la rama izquierda del 
+árbol de búsqueda indefinidamente sin llegar nunca a verificar el arco de salida prela(X, Z).
+
+
+PROBLEMA 2 C)
+En respuestas.txt: ¿cuántas veces responde aplazado(kyoko) si pides más respuestas con ;?
+¿Por qué? ¿Es un error?
+
+Responde true dos veces, eso es porque nota(kyoko, ci3725, 48) es la última coincidencia 
+en la base de hechos y se detecta que no quedan más puntos de elección.
+
+No es un error.
+
+
+PROBLEMA 2 E)
+¿por qué companeros(madoka, homura) tiene éxito más de una vez? ¿Qué
+pasa si la condición E1 \== E2 va al principio de la regla en vez de al final? 
+Prueba la consulta companeros(X, Y) con ambas versiones y explica la diferencia.
+
+Tienen éxito más de una vez porque madoka y homura coinciden en dos materias distintas
+dentro de los hechos cursa/2.
+
+Al final cuando se evalúa E1 \== E2, ambas variables ya están instanciadas con nombres 
+de estudiantes, por lo que descarta correctamente los casos donde son la misma persona
+y devuelve solo compañeros distintos.
+
+Al principio al consultar companeros(X, Y), X e Y son dos variables libres distintas, 
+así que X \== Y tiene éxito antes de buscar en la base de hechos. Luego cursa/2 instancia
+ambas variables independientemente y termina devolviendo pares inválidos donde un estudiante 
+es compañero de sí mismo (X = madoka, Y = madoka, X = homura, Y = homura, etc.).
+
+
+PROBLEMA 3 C)
+
+Está difícil hacer una tabla en un .txt, pero lo intentaré xd
+
+Carnet: 1910109
+D = [1, 9, 1, 0, 1, 0, 9]
+Compresión C = [1-1, 9-1, 1-1, 0-1, 1-1, 0-1, 9-1]
+
+Tabla para comprimir/2
+
+(+,+):
+Consulta: comprimir([1,9,1,0,1,0,9], [1-1,9-1,1-1,0-1,1-1,0-1,9-1]).
+Resultado: true.
+Explicación: comprimirAux/4 recorre los 7 elementos, construye la lista comprimida y
+unifica on el segundo argumento sin dejar puntos de elección.
+
+(+,-):
+Consulta: comprimir([1,9,1,0,1,0,9], C).
+Resultado: C = [1-1, 9-1, 1-1, 0-1, 1-1, 0-1, 9-1].
+Explicación: con la lista de entrada ya instanciada, Y == Actual y Y \== Actual deciden 
+el conteo y producen una única respuesta.
+
+(-,+):
+Consulta: comprimir(L, [1-1,9-1,1-1,0-1,1-1,0-1,9-1]).
+Resultado: L = [1, 9, 1, 0, 1, 0, 9] ; false.
+Explicación: la longitud fija de la lista comprimida acota la recursión de comprimirAux/4. 
+Reconstruye L unificando cada cabeza con el elemento del par y, al intentar explorar las ramas
+Y == Actual en backtracking, los contadores >= 2 fallan contra 1, terminando en false.
+
+(-,-):
+Consulta: comprimir(L, C).
+Resultado: L = [], C = [] ; L = [_A], C = [_A-1] ; L = [_A, _B], C = [_A-1, _B-1] ; hasta el infinito.
+Explicación: es porque genera infinitas listas de longitud creciente, dejando variables libres nuevas
+en cada llamada recursiva de comprimirAux/4.
+
+
+
+Tabla para expandir/2
+
+(+,+):
+Consulta: expandir([1-1,9-1,1-1,0-1,1-1,0-1,9-1], [1,9,1,0,1,0,9]).
+Resultado: true ; false.
+Explicación: cada par X-1 entra por la segunda cláusula expandir([X-1 | Resto], [X | L]) y unifica 
+con la lista dada. Al pedir ;, intenta la tercera cláusula (N > 1) y falla porque 1 > 1 es falso.
+
+(+,-):
+Consulta: expandir([1-1,9-1,1-1,0-1,1-1,0-1,9-1], L).
+Resultado: L = [1, 9, 1, 0, 1, 0, 9] ; false.
+Explicación: recorre los 7 pares con N = 1 por la segunda cláusula construyendo L, y al hacer 
+backtracking con ; la tercera cláusula falla al evaluar 1 > 1.
+
+(-,+):
+Consulta: expandir(C, [1,9,1,0,1,0,9]).
+Resultado: C = [1-1, 9-1, 1-1, 0-1, 1-1, 0-1, 9-1] ; ERROR.
+Explicación: encuentra primero la solución donde cada elemento tiene frecuencia 1 usando la segunda 
+cláusula, pero al pedir ; pasa a la tercera cláusula con N sin instanciar y falla al intentar evaluar N > 1.
+
+(-,-):
+Consulta: expandir(C, L).
+Resultado: C = [], L = [] ; C = [_A-1], L = [_A] ; C = [_A-1, _B-1], L = [_A, _B] ; hasta el infinito.
+Explicación: al pedir ;, la segunda cláusula [X-1 | Resto] se reutiliza recursivamente en cada paso 
+generando listas infinitas con conteos 1 sin llegar a evaluar la tercera cláusula.
+
+
+Sí, se puede hacer un solo predicado que funcione bien en ambos sentidos, pero en el mío no sirve tal cual
+porque N > 1 y is explotan si N viene sin valor, y == / \== asumen que los elementos ya están instanciados
+al comparar. Para arreglarlo habría que cambiar la lógica aritmética por algo que pueda generar números 
+positivos cuando falte el dato, y asegurar que entre corridas consecutivas el elemento cambie (X \== Y) 
+para que no se parta una misma corrida en dos pares distintos.
