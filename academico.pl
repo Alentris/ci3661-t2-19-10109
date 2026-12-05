@@ -47,13 +47,19 @@ requisitos(ci2525, [ma1111]).
 % ------------------------------------------------- Problema 2
 
 % profesor_de(?Profesor, ?Estudiante): Profesor le da o le dio clases
-al Estudiante en alguna materia.
+% al Estudiante en alguna materia.
 profesor_de(Profesor, Estudiante) :-
     dicta(Profesor, Materia), cursa(Estudiante, Materia).
 
-% aprobado(?Estudiante, ?Materia)
+% aprobado(?Estudiante, ?Materia): Estudiante cursó Materia y
+% tiene nota de 50 o más.
+aprobado(Estudiante, Materia) :-
+    nota(Estudiante, Materia, Nota), Nota >= 50.
 
-% aplazado(?Estudiante)
+% aplazado(?Estudiante): Estudiante tiene nota menor que 50 
+% en alguna materia y raspó durísimo.
+aplazado(Estudiante) :-
+    nota(Estudiante, _, Nota), Nota < 50.
 
 % aprobo_todas(?Estudiante, +Materias)
 
