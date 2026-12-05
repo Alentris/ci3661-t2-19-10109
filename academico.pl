@@ -1,8 +1,8 @@
 % =====================================================================
 %  CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
 %  Problema 2: base de datos académica
-%  Nombre:
-%  Carnet:
+%  Nombre: Alejandro De Vincenzo
+%  Carnet: 1910109
 % =====================================================================
 :- encoding(utf8).
 
@@ -26,7 +26,7 @@ cursa(kyoko,  ma1111).
 cursa(kyoko,  ci3725).
 cursa(mami,   ci3725).
 
-% nota(Estudiante, Materia, Nota), sobre 100. Se aprueba con 50 o más.
+% nota(Estudiante, Materia, Nota), sobre 100. Se aprueba con 50 o mas.
 nota(madoka, ma1111, 77).
 nota(madoka, ci2613, 62).
 nota(homura, ci2613, 98).
@@ -35,7 +35,7 @@ nota(sayaka, ci2613, 41).
 nota(kyoko,  ma1111, 35).
 nota(kyoko,  ci3725, 48).
 nota(mami,   ci3725, 85).
-% Las demás inscripciones todavía no tienen nota (se están cursando).
+% Las demas inscripciones todavía no tienen nota (se están cursando).
 
 % requisitos(Materia, Lista): las prelaciones directas de cada materia.
 requisitos(ci3661, [ci2613, ci3641]).
@@ -51,18 +51,32 @@ requisitos(ci2525, [ma1111]).
 profesor_de(Profesor, Estudiante) :-
     dicta(Profesor, Materia), cursa(Estudiante, Materia).
 
+
 % aprobado(?Estudiante, ?Materia): Estudiante cursó Materia y
-% tiene nota de 50 o más.
+% tiene nota de 50 o mas.
 aprobado(Estudiante, Materia) :-
     nota(Estudiante, Materia, Nota), Nota >= 50.
+
 
 % aplazado(?Estudiante): Estudiante tiene nota menor que 50 
 % en alguna materia y raspó durísimo.
 aplazado(Estudiante) :-
     nota(Estudiante, _, Nota), Nota < 50.
 
-% aprobo_todas(?Estudiante, +Materias)
 
-% puede_inscribir(?Estudiante, ?Materia)
+% aprobo_todas(?Estudiante, +Materias): Estudiante aprobó todas las
+% materias en la lista Materias.
+aprobo_todas(_, []).
+aprobo_todas(Estudiante, [Materia | Las_Otras_Materias]) :-
+    aprobado(Estudiante, Materia),
+    aprobo_todas(Estudiante, Las_Otras_Materias).
+
+
+% puede_inscribir(?Estudiante, ?Materia): Estudiante cumple con
+% los requisitos directos de Materia para poderla inscribir.
+puede_inscribir(Estudiante, Materia) :-
+    requisitos(Materia, Requisitos),
+    aprobo_todas(Estudiante, Requisitos).
+
 
 % companeros(?E1, ?E2)
