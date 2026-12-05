@@ -79,4 +79,21 @@ puede_inscribir(Estudiante, Materia) :-
     aprobo_todas(Estudiante, Requisitos).
 
 
-% companeros(?E1, ?E2)
+% companeros(?E1, ?E2): E1 y E2 son estudiantes distintos que cursan o
+% cursaron al menos una materia en común.
+companeros(E1, E2) :-
+    cursa(E1, Materia),
+    cursa(E2, Materia),
+    % Carambinha, este ejercicio es difícil solo por tener que hacer esta extra.
+    son_distintos(E1, E2).
+
+% son_distintos(?X, ?Y): X e Y son estudiantes distintos.
+son_distintos(X, Y) :-
+    seleccionar(X, [madoka, homura, sayaka, kyoko, mami], Xs),
+    member(Y, Xs).
+
+% seleccionar(?X, +Lista, ?Xs): X pertenece a Lista y Xs es
+% la lista que queda al eliminar la aparición de X.
+seleccionar(X, [X | Culito], Culito).
+seleccionar(X, [Cabeza | Culito], [Cabeza | Xs]) :-
+    seleccionar(X, Culito, Xs).
