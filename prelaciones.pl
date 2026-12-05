@@ -42,10 +42,21 @@ cadena(A, B, [A | Subcamino]) :-
     prela(A, C), cadena(C, B, Subcamino).
 
 
-% no_miembro(+X, +Lista)
+% no_miembro(+X, +Lista): verificar si X no pertenece a la lista.
 no_miembro(_, []).
 no_miembro(X, [Cabeza | Culo]) :-
     X \= Cabeza,
     no_miembro(X, Culo).
 
-% cadena_segura(+A, ?B, ?Camino)
+% cadena_segura(+A, ?B, ?Camino): es una secuencia ordenada de materias sin
+% nodos repetidos que comienza en A, termina en B y en la que cada materia
+% prela directamente a la siguiente.
+cadena_segura(A, B, Camino) :-
+    cadena_seguraAux(A, B, [A], Camino).
+
+cadena_seguraAux(A, B, Visitados, [A, B]) :-
+    prela(A, B), no_miembro(B, Visitados).
+cadena_seguraAux(A, B, Visitados, [A | Subcamino]) :-
+    prela(A, C),
+    no_miembro(C, Visitados),
+    cadena_seguraAux(C, B, [C | Visitados], Subcamino).

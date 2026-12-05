@@ -46,7 +46,10 @@ requisitos(ci2525, [ma1111]).
 
 % ------------------------------------------------- Problema 2
 
-% profesor_de(?Profesor, ?Estudiante)
+% profesor_de(?Profesor, ?Estudiante): Profesor le da o le dio clases
+al Estudiante en alguna materia.
+profesor_de(Profesor, Estudiante) :-
+    dicta(Profesor, Materia), cursa(Estudiante, Materia).
 
 % aprobado(?Estudiante, ?Materia)
 
